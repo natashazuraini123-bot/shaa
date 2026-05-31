@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PadiCalc: Paddy Growth Rate & Derivative Simulator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax for rendering gorgeous math equations -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #111827 0%, #065f46 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+    <!-- Top Banner & Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-500 text-slate-900 p-2 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-wheat-awn text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white">PadiCalc <span class="text-emerald-400">f'(x)</span></h1>
+                    <p class="text-xs text-slate-400">Precision Bioscience & Food Security Malaysia</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
+                    Program SFM: Food Security Focus
+                </span>
+                <span class="text-xs text-slate-400">MARDI MR297 Model</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        
+        <!-- Intro & Context Block -->
+        <div class="gradient-bg rounded-3xl p-6 sm:p-8 shadow-2xl border border-emerald-500/10 relative overflow-hidden">
+            <div class="absolute -right-24 -bottom-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-24 -top-24 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="relative z-10 max-w-3xl">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Bioscience Calculus Application</span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-2 mb-4 leading-tight">
+                    Optimizing Paddy Vigor Using First-Order Derivatives
+                </h2>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                    In Malaysia's rice bowl regions (like MADA in Kedah or KADA in Kelantan), food security depends on precision crop management. 
+                    Paddy height and biomass accumulate along a classic <strong>logistic growth curve</strong> $f(x)$. 
+                    The derivative <strong>$f'(x)$</strong> represents the <strong>instantaneous growth rate</strong> ($\text{cm/day}$). 
+                    By calculating the point where $f''(x) = 0$, we find the peak of $f'(x)$—the inflection point—signaling the crop's maximum nutrient absorption window for nitrogen top-dressing.
+                </p>
+                <div class="flex flex-wrap gap-4 text-xs font-medium text-slate-300">
+                    <div class="flex items-center space-x-2 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-700">
+                        <i class="fa-solid fa-droplet text-blue-400"></i>
+                        <span>Smart Irrigation Tracked</span>
+                    </div>
+                    <div class="flex items-center space-x-2 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-700">
+                        <i class="fa-solid fa-flask text-purple-400"></i>
+                        <span>N-P-K Mineral Absorption Rate</span>
+                    </div>
+                    <div class="flex items-center space-x-2 bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-700">
+                        <i class="fa-solid fa-chart-line text-emerald-400"></i>
+                        <span>$f'(x)$ Acceleration Points</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Simulation Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Sidebar: Parameters & Calculus Equations -->
+            <div class="lg:col-span-4 space-y-6">
+                <!-- Mathematical Formula Card -->
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 shadow-xl backdrop-blur">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-emerald-400 mb-4 flex items-center">
+                        <i class="fa-solid fa-square-root-variable mr-2"></i> Biological Model Mathematics
+                    </h3>
+                    <div class="space-y-4 text-slate-300 text-xs">
+                        <div>
+                            <p class="font-medium text-white mb-1">Cumulative Paddy Height $f(x)$:</p>
+                            <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-700 overflow-x-auto">
+                                $$f(x) = \frac{L}{1 + e^{-k(x - x_0)}}$$
+                            </div>
+                        </div>
+                        <div>
+                            <p class="font-medium text-white mb-1">Derivative / Growth Rate $f'(x)$:</p>
+                            <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-700 overflow-x-auto">
+                                $$f'(x) = \frac{L \cdot k \cdot e^{-k(x - x_0)}}{(1 + e^{-k(x - x_0)})^2}$$
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-1">Calculated via the Chain & Quotient rules. Measures daily crop velocity ($\text{cm/day}$).</p>
+                        </div>
+                        <div class="pt-2 border-t border-slate-700/50">
+                            <span class="text-white font-medium">Inflection Point ($f''(x) = 0$):</span>
+                            <p class="text-slate-400 mt-0.5 text-[11px]">Occurs precisely at $x = x_0$. This is the mathematical pinnacle of biological vigor and the critical fertilizing day.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Sliders -->
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 shadow-xl backdrop-blur space-y-5">
+                    <div class="flex justify-between items-center border-b border-slate-700/50 pb-3">
+                        <h3 class="text-sm font-semibold uppercase tracking-wider text-emerald-400 flex items-center">
+                            <i class="fa-solid fa-sliders mr-2"></i> Environmental Variables
+                        </h3>
+                        <button id="resetBtn" class="text-xs text-slate-400 hover:text-emerald-400 transition-all">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+                        </button>
+                    </div>
+
+                    <!-- L Parameter -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-300 font-medium">Max Crop Height ($L$)</span>
+                            <span class="text-emerald-400 font-bold" id="valL">110 cm</span>
+                        </div>
+                        <input type="range" id="paramL" min="80" max="150" step="5" value="110" 
+                               class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                        <p class="text-[10px] text-slate-400 leading-snug">Genetics & soil capability constraint of the MR series paddy.</p>
+                    </div>
+
+                    <!-- k Parameter -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-300 font-medium">Growth Rate Factor ($k$)</span>
+                            <span class="text-emerald-400 font-bold" id="valK">0.08</span>
+                        </div>
+                        <input type="range" id="paramK" min="0.04" max="0.15" step="0.01" value="0.08" 
+                               class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                        <p class="text-[10px] text-slate-400 leading-snug">Ambient temperature & solar radiation index in Malaysia.</p>
+                    </div>
+
+                    <!-- x0 Parameter -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-300 font-medium">Inflection Day ($x_0$)</span>
+                            <span class="text-emerald-400 font-bold" id="valX0">55 DAS</span>
+                        </div>
+                        <input type="range" id="paramX0" min="40" max="75" step="1" value="55" 
+                               class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                        <p class="text-[10px] text-slate-400 leading-snug">Days After Sowing (DAS) to hit peak metabolism. Influenced heavily by soil nitrogen & water abundance.</p>
+                    </div>
+
+                    <!-- Quick Preset Selectors -->
+                    <div class="pt-3 border-t border-slate-700/50 space-y-2">
+                        <p class="text-xs font-semibold text-slate-300">Malaysian Environmental Scenarios:</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="presetOptimal" class="preset-btn px-2.5 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-lg text-xs font-medium transition-all text-left">
+                                <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Kedah Optimal
+                            </button>
+                            <button id="presetDry" class="preset-btn px-2.5 py-1.5 bg-amber-500/5 hover:bg-amber-500/10 text-amber-400 border border-amber-500/10 rounded-lg text-xs font-medium transition-all text-left">
+                                <i class="fa-solid fa-sun text-amber-400 mr-1"></i> El Niño Stress
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Interactive Display (Graph & Live Indicators) -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- Dual Axis Live Chart -->
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 shadow-xl backdrop-blur flex flex-col h-full">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white flex items-center">
+                                <span class="w-3 h-3 bg-emerald-400 rounded-full inline-block mr-2 animate-pulse"></span>
+                                Real-time Paddy Height $f(x)$ vs. Growth Rate $f'(x)$
+                            </h3>
+                            <p class="text-xs text-slate-400">Visualizing structural change over 110-day crop cycle</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button id="btnPlay" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-slate-900 rounded-xl text-xs font-bold transition-all flex items-center shadow-lg shadow-emerald-500/20">
+                                <i class="fa-solid fa-play mr-1.5" id="playIcon"></i> <span id="playText">Animate Growth</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Wrapper with relative position for proper sizing -->
+                    <div class="relative flex-grow min-h-[300px] md:min-h-[400px]">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+
+                    <!-- Live Dynamic Stats -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-700/50">
+                        <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/60 text-center">
+                            <span class="block text-[10px] text-slate-400 font-medium uppercase">Peak Growth Velocity</span>
+                            <span class="text-lg font-extrabold text-emerald-400 mt-1 block" id="statMaxRate">2.20 cm/day</span>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/60 text-center">
+                            <span class="block text-[10px] text-slate-400 font-medium uppercase">Inflection Point Day</span>
+                            <span class="text-lg font-extrabold text-teal-400 mt-1 block" id="statInflection">55.0 DAS</span>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/60 text-center">
+                            <span class="block text-[10px] text-slate-400 font-medium uppercase">Vigor Stage Trigger</span>
+                            <span class="text-lg font-extrabold text-blue-400 mt-1 block" id="statFertilizerDay">Day 55</span>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/60 text-center">
+                            <span class="block text-[10px] text-slate-400 font-medium uppercase">Est. Yield Potential</span>
+                            <span class="text-lg font-extrabold text-amber-400 mt-1 block" id="statYield">7.2 Tons/Ha</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Analytical/Bioscience Panel -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Derivative Logic Explainer -->
+            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 shadow-xl backdrop-blur">
+                <h3 class="text-lg font-bold text-white mb-4 flex items-center">
+                    <i class="fa-solid fa-graduation-cap text-emerald-400 mr-2"></i> Calculus in Action: Crop Agronomy
+                </h3>
+                <div class="space-y-4 text-slate-300 text-sm leading-relaxed">
+                    <p>
+                        The crop growth is slow at first (germination stage, $0 \le x \le 20$ days) as root systems establish. 
+                        As tillering starts ($x \approx 30$ to $50$ days), cells undergo rapid division. The growth rate curve $f'(x)$ slopes upward, indicating <strong>positive acceleration</strong> ($f''(x) > 0$).
+                    </p>
+                    <div class="bg-emerald-950/40 border border-emerald-500/20 p-4 rounded-xl">
+                        <h4 class="font-bold text-emerald-400 text-xs uppercase mb-1 flex items-center">
+                            <i class="fa-solid fa-circle-exclamation mr-1.5"></i> The Botanical Peak
+                        </h4>
+                        <p class="text-xs text-slate-300">
+                            At day $x_0$, the growth velocity hits its absolute mathematical maximum. This is the <strong>inflection point</strong>. Immediately after this, resource limitations and biological transition (from vegetative growth to reproductive phase) kick in. The growth rate starts decelerating ($f''(x) < 0$).
+                        </p>
+                    </div>
+                    <p>
+                        <strong>Application to Food Security:</strong> Applying nitrogen fertilizers too early leads to environmental run-off. Applying too late misses the active cell-division spike. Agricultural drones and IoT sensors in Malaysia track this height velocity $f'(x)$ to precisely time operations, boosting state-wide food security.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Quiz / Scenario Exploration -->
+            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 shadow-xl backdrop-blur flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-2 flex items-center">
+                        <i class="fa-solid fa-clipboard-question text-teal-400 mr-2"></i> Food Security Analysis Quiz
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-4">Test your bioscience & calculus understanding of Malaysian Paddy varieties.</p>
+                    
+                    <div class="space-y-3" id="quizContainer">
+                        <p class="text-sm font-semibold text-white">Question: If an El Niño drought slows down cell-elongation, what happens to the mathematical parameters and the curve?</p>
+                        
+                        <div class="space-y-2">
+                            <button onclick="checkAnswer(1)" class="quiz-option w-full p-3 bg-slate-900/60 hover:bg-slate-900 border border-slate-700 hover:border-slate-600 rounded-xl text-left text-xs text-slate-300 transition-all flex items-start space-x-3">
+                                <span class="bg-slate-800 text-slate-400 w-5 h-5 flex items-center justify-center rounded-md font-bold shrink-0">A</span>
+                                <span>The growth rate parameter $k$ decreases, pushing the peak of $f'(x)$ lower and spreading the curve out.</span>
+                            </button>
+                            <button onclick="checkAnswer(2)" class="quiz-option w-full p-3 bg-slate-900/60 hover:bg-slate-900 border border-slate-700 hover:border-slate-600 rounded-xl text-left text-xs text-slate-300 transition-all flex items-start space-x-3">
+                                <span class="bg-slate-800 text-slate-400 w-5 h-5 flex items-center justify-center rounded-md font-bold shrink-0">B</span>
+                                <span>The maximum height $L$ is halved and the inflection point is shifted immediately to day zero.</span>
+                            </button>
+                            <button onclick="checkAnswer(3)" class="quiz-option w-full p-3 bg-slate-900/60 hover:bg-slate-900 border border-slate-700 hover:border-slate-600 rounded-xl text-left text-xs text-slate-300 transition-all flex items-start space-x-3">
+                                <span class="bg-slate-800 text-slate-400 w-5 h-5 flex items-center justify-center rounded-md font-bold shrink-0">C</span>
+                                <span>The derivative $f'(x)$ becomes a constant flat horizontal line across the entire cycle.</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Feedback Display -->
+                <div id="quizFeedback" class="mt-4 p-3 rounded-xl bg-slate-900/40 border border-slate-700 text-center hidden">
+                    <!-- Dynamic feedback injected here -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-8 mt-12 text-slate-500 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p>© 2026 Malaysia Agriculture Technology & Precision Agronomy Hub. Program SFM Food Security.</p>
+            <div class="flex space-x-6">
+                <span class="hover:text-emerald-400 transition-colors">Calculus in Agronomy</span>
+                <span class="hover:text-emerald-400 transition-colors">MARDI Rice Quality Standards</span>
+                <span class="hover:text-emerald-400 transition-colors">Sustainable Crop Modeling</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- App Logic Script -->
+    <script>
+        // Parameters Object
+        const params = {
+            L: 110,   // Max paddy height in cm
+            k: 0.08,  // growth speed factor
+            x0: 55,   // inflection point (Peak Day)
+        };
+
+        let chart = null;
+        let animationFrame = null;
+        let activeIndex = 0;
+        let isAnimating = false;
+
+        // Mathematical growth functions
+        function logisticHeight(x, L, k, x0) {
+            return L / (1 + Math.exp(-k * (x - x0)));
+        }
+
+        function logisticDerivative(x, L, k, x0) {
+            const expTerm = Math.exp(-k * (x - x0));
+            const denominator = 1 + expTerm;
+            return (L * k * expTerm) / (denominator * denominator);
+        }
+
+        // Generate data arrays for ChartJS
+        function generateData() {
+            const labels = [];
+            const heightData = [];
+            const derivativeData = [];
+
+            // We model a typical 110-day cycle of paddy
+            for (let day = 0; day <= 110; day += 2) {
+                labels.push(day);
+                heightData.push(logisticHeight(day, params.L, params.k, params.x0));
+                derivativeData.push(logisticDerivative(day, params.L, params.k, params.x0));
+            }
+
+            return { labels, heightData, derivativeData };
+        }
+
+        // Initialize/Update the Chart.js visualization
+        function initChart() {
+            const data = generateData();
+            const ctx = document.getElementById('growthChart').getContext('2d');
+
+            // Setup gradients for beautiful fill visuals
+            const heightGradient = ctx.createLinearGradient(0, 0, 0, 400);
+            heightGradient.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
+            heightGradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+            const rateGradient = ctx.createLinearGradient(0, 0, 0, 400);
+            rateGradient.addColorStop(0, 'rgba(45, 212, 191, 0.3)');
+            rateGradient.addColorStop(1, 'rgba(45, 212, 191, 0.0)');
+
+            if (chart) {
+                chart.destroy();
+            }
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Paddy Height f(x) (cm)',
+                            data: data.heightData,
+                            borderColor: '#10b981', // emerald-500
+                            borderWidth: 3,
+                            backgroundColor: heightGradient,
+                            fill: true,
+                            tension: 0.4,
+                            yAxisID: 'yHeight',
+                            pointRadius: 0,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: "Daily Growth Rate f'(x) (cm/day)",
+                            data: data.derivativeData,
+                            borderColor: '#2dd4bf', // teal-400
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            backgroundColor: rateGradient,
+                            fill: true,
+                            tension: 0.4,
+                            yAxisID: 'yRate',
+                            pointRadius: 0,
+                            pointHoverRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#cbd5e1',
+                                font: {
+                                    family: 'Plus Jakarta Sans',
+                                    size: 11,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#fff',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 12,
+                            cornerRadius: 12,
+                            callbacks: {
+                                title: (tooltipItems) => `Day ${tooltipItems[0].label} After Sowing`,
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y.toFixed(2);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(51, 65, 85, 0.3)'
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: {
+                                    family: 'Plus Jakarta Sans',
+                                    size: 10
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Days After Sowing (DAS)',
+                                color: '#cbd5e1',
+                                font: {
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        yHeight: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            min: 0,
+                            max: 160,
+                            grid: {
+                                color: 'rgba(51, 65, 85, 0.3)'
+                            },
+                            ticks: {
+                                color: '#10b981',
+                                font: {
+                                    weight: 'bold'
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Cumulative Height (cm)',
+                                color: '#10b981',
+                                font: {
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        yRate: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            min: 0,
+                            max: 4.5,
+                            grid: {
+                                drawOnChartArea: false, // only want the grid lines for one axis
+                            },
+                            ticks: {
+                                color: '#2dd4bf',
+                                font: {
+                                    weight: 'bold'
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Daily Metabolism Velocity f\'(x) (cm/day)',
+                                color: '#2dd4bf',
+                                font: {
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            updateCalculations();
+        }
+
+        // Live calculation updates based on derivatives
+        function updateCalculations() {
+            // Maximum rate occurs at the inflection point day x0
+            const maxRate = logisticDerivative(params.x0, params.L, params.k, params.x0);
+            
+            // Estimated yield potential scales with biomass potential parameter L
+            // MR297 yield varies around 6 - 8 tons per hectare depending on crop health index
+            const yieldEst = (params.L * 0.065).toFixed(1);
+
+            document.getElementById('statMaxRate').innerText = `${maxRate.toFixed(2)} cm/day`;
+            document.getElementById('statInflection').innerText = `${parseFloat(params.x0).toFixed(1)} DAS`;
+            document.getElementById('statFertilizerDay').innerText = `Day ${Math.round(params.x0)}`;
+            document.getElementById('statYield').innerText = `${yieldEst} Tons/Ha`;
+        }
+
+        // Sync inputs from ranges to global parameters and trigger chart updates
+        function handleInput(e) {
+            const id = e.target.id;
+            const val = parseFloat(e.target.value);
+
+            if (id === 'paramL') {
+                params.L = val;
+                document.getElementById('valL').innerText = `${val} cm`;
+            } else if (id === 'paramK') {
+                params.k = val;
+                document.getElementById('valK').innerText = val.toFixed(2);
+            } else if (id === 'paramX0') {
+                params.x0 = val;
+                document.getElementById('valX0').innerText = `${val} DAS`;
+            }
+
+            // Real-time update
+            if (chart) {
+                const data = generateData();
+                chart.data.datasets[0].data = data.heightData;
+                chart.data.datasets[1].data = data.derivativeData;
+                chart.update('none'); // silent update without reset transition
+            }
+            updateCalculations();
+        }
+
+        // Presets Logic
+        function setPreset(l, k, x0, optimal = true) {
+            params.L = l;
+            params.k = k;
+            params.x0 = x0;
+
+            document.getElementById('paramL').value = l;
+            document.getElementById('paramK').value = k;
+            document.getElementById('paramX0').value = x0;
+
+            document.getElementById('valL').innerText = `${l} cm`;
+            document.getElementById('valK').innerText = k.toFixed(2);
+            document.getElementById('valX0').innerText = `${x0} DAS`;
+
+            initChart();
+
+            // Toggle active preset button colors
+            const pOpt = document.getElementById('presetOptimal');
+            const pDry = document.getElementById('presetDry');
+
+            if (optimal) {
+                pOpt.className = "preset-btn px-2.5 py-1.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-lg text-xs font-medium transition-all text-left";
+                pDry.className = "preset-btn px-2.5 py-1.5 bg-slate-900/40 text-slate-400 border border-slate-700/50 rounded-lg text-xs font-medium transition-all text-left hover:bg-slate-900";
+            } else {
+                pDry.className = "preset-btn px-2.5 py-1.5 bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-lg text-xs font-medium transition-all text-left";
+                pOpt.className = "preset-btn px-2.5 py-1.5 bg-slate-900/40 text-slate-400 border border-slate-700/50 rounded-lg text-xs font-medium transition-all text-left hover:bg-slate-900";
+            }
+        }
+
+        // Animate Growth Play Button Logic (Demonstrating continuous evolution)
+        function animateGrowth() {
+            if (isAnimating) {
+                // Pause animation
+                cancelAnimationFrame(animationFrame);
+                isAnimating = false;
+                document.getElementById('playIcon').className = 'fa-solid fa-play mr-1.5';
+                document.getElementById('playText').innerText = 'Animate Growth';
+                return;
+            }
+
+            isAnimating = true;
+            document.getElementById('playIcon').className = 'fa-solid fa-pause mr-1.5';
+            document.getElementById('playText').innerText = 'Pause Growth';
+
+            let currentDay = 0;
+            const fullData = generateData();
+            
+            // Temporary empty array to fill step-by-step
+            chart.data.labels = [];
+            chart.data.datasets[0].data = [];
+            chart.data.datasets[1].data = [];
+            chart.update();
+
+            function frame() {
+                if (currentDay > 110) {
+                    // Animation complete
+                    isAnimating = false;
+                    document.getElementById('playIcon').className = 'fa-solid fa-play mr-1.5';
+                    document.getElementById('playText').innerText = 'Animate Growth';
+                    initChart(); // reset to normal filled state
+                    return;
+                }
+
+                // Append next day data
+                chart.data.labels.push(currentDay);
+                chart.data.datasets[0].data.push(logisticHeight(currentDay, params.L, params.k, params.x0));
+                chart.data.datasets[1].data.push(logisticDerivative(currentDay, params.L, params.k, params.x0));
+                chart.update('none');
+
+                currentDay += 2;
+                animationFrame = requestAnimationFrame(frame);
+            }
+
+            animationFrame = requestAnimationFrame(frame);
+        }
+
+        // Educational Interactive Quiz Checker
+        function checkAnswer(option) {
+            const feedback = document.getElementById('quizFeedback');
+            feedback.classList.remove('hidden');
+
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.classList.remove('border-emerald-500', 'bg-emerald-500/10', 'border-rose-500', 'bg-rose-500/10');
+            });
+
+            if (option === 1) {
+                // Correct
+                options[0].classList.add('border-emerald-500', 'bg-emerald-500/10');
+                feedback.innerHTML = `
+                    <p class="text-xs text-emerald-400 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i> Betul! (Correct!)</p>
+                    <p class="text-[11px] text-slate-300 mt-1">Drought slows down crop division ($k \downarrow$). Since growth velocity is flatter, the peak first derivative $f'(x)$ is lowered and delayed, signifying diminished food security yields.</p>
+                `;
+            } else {
+                // Incorrect
+                options[option-1].classList.add('border-rose-500', 'bg-rose-500/10');
+                feedback.innerHTML = `
+                    <p class="text-xs text-rose-400 font-semibold"><i class="fa-solid fa-circle-xmark mr-1.5"></i> Salah (Incorrect)</p>
+                    <p class="text-[11px] text-slate-300 mt-1">Try again! Remember, the parameter $k$ represents growth steepness. Changing it impacts the rate at which cells divide and stretch, directly stretching the derivative $f'(x)$.</p>
+                `;
+            }
+        }
+
+        // Attach Event Listeners on Load
+        window.onload = function () {
+            document.getElementById('paramL').addEventListener('input', handleInput);
+            document.getElementById('paramK').addEventListener('input', handleInput);
+            document.getElementById('paramX0').addEventListener('input', handleInput);
+
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                setPreset(110, 0.08, 55, true);
+            });
+
+            document.getElementById('presetOptimal').addEventListener('click', () => {
+                setPreset(120, 0.09, 50, true);
+            });
+
+            document.getElementById('presetDry').addEventListener('click', () => {
+                setPreset(85, 0.06, 65, false);
+            });
+
+            document.getElementById('btnPlay').addEventListener('click', animateGrowth);
+
+            // First run of the chart
+            initChart();
+        };
+    </script>
+</body>
+</html>
